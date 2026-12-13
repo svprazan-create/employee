@@ -19,7 +19,11 @@ export default function LoginPage() {
       await login(email, password);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to sign in');
+      if (!err.response) {
+        setError('Unable to reach the server. Please check your connection or API URL.');
+      } else {
+        setError(err.response.data?.message || `Sign in failed (${err.response.status})`);
+      }
     } finally {
       setSubmitting(false);
     }

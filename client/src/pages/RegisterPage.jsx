@@ -21,7 +21,11 @@ export default function RegisterPage() {
       await register(name, email, password, role);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed');
+      if (!err.response) {
+        setError('Unable to reach the server. Please check your connection or API URL.');
+      } else {
+        setError(err.response.data?.message || `Registration failed (${err.response.status})`);
+      }
     } finally {
       setSubmitting(false);
     }

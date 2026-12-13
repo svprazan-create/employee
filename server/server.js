@@ -10,16 +10,30 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Connect to MongoDB if MONGO_URI is configured
-if (process.env.MONGO_URI) {
-  connectDB();
-} else {
-  console.warn('Warning: MONGO_URI is not set in .env. Database features will be unavailable.');
-}
+// Connect to MongoDB before handling API requests
+app.use('/api', async (req, res, next) => {
+  if (req.path === '/health') return next();
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    res.status(503).json({ message: `Database connection failed: ${error.message}` });
+  }
+});
 
-// Middleware
+// CORS Configuration
+const allowedOrigins = [
+  'http://localhost:5173',
+  process.env.CLIENT_URL?.replace(/\/$/, ''),
+].filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
   credentials: true,
 }));
 app.use(express.json());
