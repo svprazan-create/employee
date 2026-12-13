@@ -1,7 +1,15 @@
 import axios from 'axios';
 
+const rawBaseUrl =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? 'https://server-three-tau-34.vercel.app/api' : 'http://localhost:5000/api');
+
+const normalizedBaseUrl = rawBaseUrl.replace(/\/$/, '').endsWith('/api')
+  ? rawBaseUrl.replace(/\/$/, '')
+  : `${rawBaseUrl.replace(/\/$/, '')}/api`;
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
+  baseURL: normalizedBaseUrl,
   headers: {
     'Content-Type': 'application/json',
   },
